@@ -140,17 +140,12 @@ class ExperimentRunner:
         datasets = datasets or self.grid["dataset"]
         balancers = balancers or self.grid["balancer"]
         models = models or self.grid["model"]
-        datasets = datasets or self.grid["dataset"]
-        balancers = balancers or self.grid["balancer"]
-        models = models or self.grid["model"]
 
         # Формируем список всех комбинаций
         combinations = list(itertools.product(datasets, balancers, models))
 
         print(f"Запуск {len(combinations)} комбинаций с параллелизмом (n_jobs={n_jobs})...")
 
-        # Запускаем параллельно через joblib
-        # verbose=10 будет печатать статус завершения задач
         results = Parallel(n_jobs=n_jobs, verbose=10)(
             delayed(_run_single_combination)(ds, bal, mod, self.grid, self.output_dir) for ds, bal, mod in combinations
         )

@@ -4,21 +4,15 @@ import seaborn as sns
 
 # 1. Загружаем данные
 df = pd.read_csv("../../experiments_output/summary/all_metrics.csv")
-
-# 2. Проверяем, как называются колонки (на случай, если 'balancer' стал индексом)
-if "balancer" not in df.columns:
-    df = df.reset_index()
-
-# Выводим для проверки, какие колонки есть на самом деле
 print("Доступные колонки:", df.columns.tolist())
 
-# 3. Фильтруем по датасету с дисбалансом 10% (r1, r2, r3)
+# 2. Фильтруем по датасету с дисбалансом 10% (r1, r2, r3)
 df_10 = df[df["dataset"].str.startswith("synth_10")]
 
-# 4. Группируем и считаем средний PR-AUC
+# 3. Группируем и считаем средний PR-AUC
 pivot_df = df_10.groupby(["model", "balancer"])["pr_auc"].mean().unstack()
 
-# 5. Оставляем только те методы, которые реально есть в данных
+# 4. Оставляем только те методы, которые реально есть в данных
 cols = [
     c
     for c in ["baseline", "class_weight", "smote", "borderline_smote", "adasyn", "smote_tomek", "smote_enn"]
@@ -26,7 +20,7 @@ cols = [
 ]
 pivot_df = pivot_df[cols]
 
-# 6. Строим график
+# 5. Строим график
 sns.set_theme(style="whitegrid")
 
 pivot_df.plot(kind="bar", figsize=(14, 6), colormap="viridis", edgecolor="black")
