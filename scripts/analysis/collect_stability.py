@@ -10,7 +10,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 runs_dir = Path("../../experiments_output/runs")
-out_dir = Path("../../experiments_output/summary")
+out_dir = Path("../../experiments_output/summary/stability")
 out_dir.mkdir(parents=True, exist_ok=True)
 
 # Словарь для сбора данных: (датасет, модель) -> {метод: {блок: важность}}
@@ -95,4 +95,4 @@ for (ds_name, model_name), balancers_data in collected_data.items():
     pd.DataFrame(overlap_matrix, index=balancers, columns=balancers).to_csv(out_dir / f"stability_overlap_{prefix}.csv")
     print(f"[OK] Собраны матрицы для {prefix}")
 
-print("\nГотово. Матрицы в experiments_output/summary/")
+print("\nГотово. Матрицы в experiments_output/summary/stability")

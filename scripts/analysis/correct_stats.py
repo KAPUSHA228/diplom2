@@ -2,7 +2,6 @@ import pandas as pd
 from scipy.stats import wilcoxon
 from statsmodels.stats.multitest import multipletests
 
-# Загружаем данные из нашего нового файла
 df = pd.read_csv("../../experiments_output/summary/per_split_metrics.csv")
 
 # Оставляем только синтетику
@@ -13,7 +12,7 @@ for model in ["LR", "RF", "XGB"]:
     # Берем только SMOTE и CW
     sub = df[(df["model"] == model) & (df["balancer"].isin(["smote", "class_weight"]))]
 
-    # Группируем по набору (датасет) и усредняем по 15 разбиениям
+    # Группируем по набору (датасет, балансировщик) и усредняем по 15 разбиениям
     # Получаем 15 значений для SMOTE и 15 для CW (5 долей * 3 генерации)
     grouped = sub.groupby(["dataset", "balancer"])["spearman"].mean().unstack()
 

@@ -1,6 +1,6 @@
 """Сетка экспериментов: что перебираем."""
 
-synth_datasets = [f"synth_{r:02d}_r{i}" for r in [1, 5, 10, 20, 30] for i in range(1, 4)]
+synth_datasets = [f"synth_{r:02d}_r{i}" for r in [1, 5, 10, 20, 30] for i in range(1, 6)]
 
 EXPERIMENT_GRID = {
     "balancer": ["baseline", "smote", "borderline_smote", "adasyn", "smote_tomek", "smote_enn", "class_weight"],
