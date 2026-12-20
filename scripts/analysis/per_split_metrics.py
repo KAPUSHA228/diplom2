@@ -36,7 +36,26 @@ for (ds, m, b), imp in data.items():
         top5 = set(np.argsort(-v)[:5])
         btop5 = set(np.argsort(-base_v)[:5])
 
-        sign_agreement = np.mean(np.sign(base_raw_i) == np.sign(target_raw))
+        # sign_agreement считаем только по первым 7 признакам для синтетики
+        if synth:
+            # Берем только первые 7 признаков (сигнал)
+            b_7 = base_raw_i[:7]
+            t_7 = target_raw[:7]
+            # Маска: где хотя бы один из методов дал ненулевой SHAP
+            mask = (b_7 != 0) | (t_7 != 0)
+            if mask.sum() > 0:
+                sign_agreement = np.mean(np.sign(b_7[mask]) == np.sign(t_7[mask]))
+            else:
+                sign_agreement = np.nan
+        else:
+            mask = (base_raw_i != 0) | (target_raw != 0)
+            if mask.sum() > 0:
+                sign_agreement = np.mean(np.sign(base_raw_i[mask]) == np.sign(target_raw[mask]))
+            else:
+                sign_agreement = np.nan
+
+        # Метрики истины только для синтетики, КРОМЕ lr_test
+        is_true_synth = synth and (ds != "synth_lr_test")
 
         rows.append(
             dict(
@@ -47,9 +66,9 @@ for (ds, m, b), imp in data.items():
                 spearman=spearmanr(base_v, v)[0],
                 overlap5=len(top5 & btop5) / 5,
                 sign_agreement=sign_agreement,
-                info5=len(top5 & set(range(5))) / 5 if synth else np.nan,
-                signal5=len(top5 & set(range(7))) / 5 if synth else np.nan,
-                mass7=v[:7].sum() / v.sum() if synth else np.nan,
+                info5=len(top5 & set(range(5))) / 5 if is_true_synth else np.nan,
+                signal5=len(top5 & set(range(7))) / 5 if is_true_synth else np.nan,
+                mass7=v[:7].sum() / v.sum() if is_true_synth else np.nan,
             )
         )
 pd.DataFrame(rows).to_csv("../../experiments_output/summary/per_split_metrics.csv", index=False)

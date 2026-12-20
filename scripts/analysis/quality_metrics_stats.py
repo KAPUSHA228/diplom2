@@ -40,4 +40,7 @@ df_stats = pd.DataFrame(stats_rows)
 df_stats["p_holm"] = df_stats.groupby("metric")["p"].transform(lambda x: multipletests(x, method="holm")[1])
 
 print("\n=== СТАТИСТИКА ПО МЕТРИКАМ КАЧЕСТВА (по 15 наборам) ===")
+df_stats.to_csv("../../experiments_output/summary/quality_metrics_stats.csv", index=False)
 print(df_stats[df_stats["p_holm"] < 0.05].to_string(index=False))
+print("\n=== СТАТИСТИКА ПО МЕТРИКАМ КАЧЕСТВА (по 15 наборам) ===")
+print(df_stats.to_string(index=False))

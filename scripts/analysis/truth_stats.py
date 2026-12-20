@@ -9,20 +9,23 @@ metrics = ["info5", "signal5", "mass7"]
 stats_rows = []
 
 for model in ["LR", "RF", "XGB"]:
-    sub = df[(df["model"] == model) & (df["balancer"].isin(["smote", "baseline"]))]
+    sub = df[(df["model"] == model) & (df["balancer"].isin(["smote", "class_weight", "baseline"]))]
 
     for metric in metrics:
         grouped = sub.groupby(["dataset", "balancer"])[metric].mean().unstack()
 
-        if "smote" in grouped.columns and "baseline" in grouped.columns:
-            delta = grouped["smote"] - grouped["baseline"]
-            stat, p = wilcoxon(grouped["smote"], grouped["baseline"])
+        if "baseline" in grouped.columns:
+            for method in ["smote", "class_weight"]:
+                if method in grouped.columns:
+                    delta = grouped[method] - grouped["baseline"]
+                    stat, p = wilcoxon(grouped[method], grouped["baseline"])
 
-            stats_rows.append({"model": model, "metric": metric, "mean_delta": delta.mean(), "p_value": p})
+                    stats_rows.append(
+                        {"model": model, "metric": metric, "method": method, "mean_delta": delta.mean(), "p_value": p}
+                    )
 
 df_stats = pd.DataFrame(stats_rows)
 # Применяем Холм отдельно для каждой метрики (3 модели × 1 сравнение = 3 теста)
-df_stats["p_holm"] = df_stats.groupby("metric")["p_value"].transform(lambda x: multipletests(x, method="holm")[1])
-
+df_stats["p_holm"] = multipletests(df_stats["p_value"], method="holm")[1]
 print("\n=== СТАТИСТИКА ПО ИСТИННЫМ ПРИЗНАКАМ (SMOTE vs Baseline) ===")
 print(df_stats.to_string(index=False))

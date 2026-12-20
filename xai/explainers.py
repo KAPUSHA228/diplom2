@@ -3,13 +3,6 @@
 import numpy as np
 import shap
 
-try:
-    import lime.lime_tabular
-
-    LIME_AVAILABLE = True
-except ImportError:
-    LIME_AVAILABLE = False
-
 
 def get_shap_values(model, X):
     """
@@ -47,22 +40,3 @@ def get_shap_values(model, X):
     if shap_values.ndim == 3:
         shap_values = shap_values[:, :, 1] if shap_values.shape[2] > 1 else shap_values[:, :, 0]
     return np.asarray(shap_values)
-
-
-def get_lime_values(model, X_train, X_explain, feature_names, instance_idx=0):
-    """Локальное объяснение LIME для одного наблюдения. Возвращает dict {feature: weight}."""
-    if not LIME_AVAILABLE:
-        raise ImportError("lime не установлен. pip install lime")
-    explainer = lime.lime_tabular.LimeTabularExplainer(
-        training_data=np.asarray(X_train),
-        feature_names=feature_names,
-        class_names=["0", "1"],
-        mode="classification",
-        random_state=42,
-    )
-    exp = explainer.explain_instance(
-        np.asarray(X_explain)[instance_idx],
-        model.predict_proba,
-        num_features=len(feature_names),
-    )
-    return dict(exp.as_list())

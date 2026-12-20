@@ -27,7 +27,6 @@ class Config:
             self.EXPERIMENTS_OUTPUT_DIR,
             self.EXPERIMENTS_OUTPUT_DIR / "runs",
             self.EXPERIMENTS_OUTPUT_DIR / "summary",
-            self.EXPERIMENTS_OUTPUT_DIR / "figures",
         ]:
             directory.mkdir(parents=True, exist_ok=True)
 
