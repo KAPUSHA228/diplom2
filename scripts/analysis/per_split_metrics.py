@@ -2,7 +2,7 @@ import json
 import numpy as np
 import pandas as pd
 from pathlib import Path
-from scipy.stats import spearmanr
+from xai import rank_correlation, top_k_overlap
 
 runs = Path("../../experiments_output/runs")
 data = {}
@@ -15,7 +15,7 @@ for d in runs.iterdir():
     cfg = json.load(open(c, encoding="utf-8"))
     shap_3d = np.load(s)
     raw_shap[(cfg["dataset"], cfg["model"], cfg["balancer"])] = shap_3d
-    data[(cfg["dataset"], cfg["model"], cfg["balancer"])] = np.abs(np.load(s)).mean(axis=1)  # (15, n_features)
+    data[(cfg["dataset"], cfg["model"], cfg["balancer"])] = np.abs(shap_3d).mean(axis=1)  # (15, n_features)
 
 rows = []
 for (ds, m, b), imp in data.items():
@@ -32,9 +32,9 @@ for (ds, m, b), imp in data.items():
 
         target_raw = raw_shap[(ds, m, b)][i]
         base_raw_i = base_raw[i]
-
+        spearman = rank_correlation(target_raw, base_raw_i)
+        overlap = top_k_overlap(target_raw, base_raw_i, k=5)
         top5 = set(np.argsort(-v)[:5])
-        btop5 = set(np.argsort(-base_v)[:5])
 
         # sign_agreement считаем только по первым 7 признакам для синтетики
         if synth:
@@ -54,7 +54,7 @@ for (ds, m, b), imp in data.items():
             else:
                 sign_agreement = np.nan
 
-        # Метрики истины только для синтетики, КРОМЕ lr_test
+        # Метрики истины только для синтетики
         is_true_synth = synth and (ds != "synth_lr_test")
 
         rows.append(
@@ -63,8 +63,8 @@ for (ds, m, b), imp in data.items():
                 model=m,
                 balancer=b,
                 split=i,
-                spearman=spearmanr(base_v, v)[0],
-                overlap5=len(top5 & btop5) / 5,
+                spearman=spearman,
+                overlap5=overlap,
                 sign_agreement=sign_agreement,
                 info5=len(top5 & set(range(5))) / 5 if is_true_synth else np.nan,
                 signal5=len(top5 & set(range(7))) / 5 if is_true_synth else np.nan,

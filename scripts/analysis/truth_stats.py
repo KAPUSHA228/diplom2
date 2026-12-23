@@ -1,6 +1,7 @@
 import pandas as pd
 from scipy.stats import wilcoxon
 from statsmodels.stats.multitest import multipletests
+from ml_core.models.registry import MODEL_REGISTRY
 
 df = pd.read_csv("../../experiments_output/summary/per_split_metrics.csv")
 df = df[df["dataset"].str.match(r"^synth_\d+_r\d$")]
@@ -8,7 +9,7 @@ df = df[df["dataset"].str.match(r"^synth_\d+_r\d$")]
 metrics = ["info5", "signal5", "mass7"]
 stats_rows = []
 
-for model in ["LR", "RF", "XGB"]:
+for model in MODEL_REGISTRY:
     sub = df[(df["model"] == model) & (df["balancer"].isin(["smote", "class_weight", "baseline"]))]
 
     for metric in metrics:
@@ -18,7 +19,7 @@ for model in ["LR", "RF", "XGB"]:
             for method in ["smote", "class_weight"]:
                 if method in grouped.columns:
                     delta = grouped[method] - grouped["baseline"]
-                    stat, p = wilcoxon(grouped[method], grouped["baseline"])
+                    _, p = wilcoxon(grouped[method], grouped["baseline"])
 
                     stats_rows.append(
                         {"model": model, "metric": metric, "method": method, "mean_delta": delta.mean(), "p_value": p}

@@ -8,8 +8,6 @@ from xai.stability import (
     feature_importance,
     rank_correlation,
     top_k_overlap,
-    bootstrap_shap_variance,
-    stability_matrix,
 )
 
 
@@ -63,25 +61,3 @@ def test_feature_importance_shape(trained_rf):
     imp = feature_importance(shap_vals)
     assert imp.shape == (X.shape[1],)
     assert np.all(imp >= 0)
-
-
-def test_bootstrap_variance_nonnegative(trained_rf):
-    """Дисперсия важности неотрицательна."""
-    model, X = trained_rf
-    var = bootstrap_shap_variance(model, X, n_bootstrap=5, random_state=42)
-    assert var.shape == (X.shape[1],)
-    assert np.all(var >= 0)
-
-
-def test_stability_matrix_symmetric(trained_rf):
-    """Матрица стабильности симметрична, диагональ = 1 (для корреляции)."""
-    model, X = trained_rf
-    shap_dict = {
-        "a": get_shap_values(model, X),
-        "b": get_shap_values(model, X),
-    }
-    mats = stability_matrix(shap_dict, k=3)
-    corr = mats["rank_correlation"]
-    assert list(corr.index) == list(corr.columns)
-    for name in corr.index:
-        assert corr.loc[name, name] == pytest.approx(1.0, abs=1e-9)

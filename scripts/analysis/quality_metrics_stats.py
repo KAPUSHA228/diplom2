@@ -1,6 +1,7 @@
 import pandas as pd
 from scipy.stats import wilcoxon
 from statsmodels.stats.multitest import multipletests
+from ml_core.models.registry import MODEL_REGISTRY
 
 # Загружаем агрегированные метрики (по 15 разбиениям)
 df = pd.read_csv("../../experiments_output/summary/all_metrics.csv")
@@ -12,7 +13,7 @@ grouped = df.groupby(["dataset", "model", "balancer"])[["pr_auc", "mcc", "f2", "
 metrics_to_test = ["pr_auc", "mcc", "f2", "g_mean"]
 stats_rows = []
 
-for model in ["LR", "RF", "XGB"]:
+for model in MODEL_REGISTRY:
     for metric in metrics_to_test:
         sub = grouped[grouped["model"] == model]
 

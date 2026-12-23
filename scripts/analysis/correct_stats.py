@@ -1,6 +1,7 @@
 import pandas as pd
 from scipy.stats import wilcoxon
 from statsmodels.stats.multitest import multipletests
+from ml_core.models.registry import MODEL_REGISTRY
 
 df = pd.read_csv("../../experiments_output/summary/per_split_metrics.csv")
 
@@ -8,7 +9,7 @@ df = pd.read_csv("../../experiments_output/summary/per_split_metrics.csv")
 df = df[df["dataset"].str.match(r"^synth_\d+_r\d$")]
 
 stats_rows = []
-for model in ["LR", "RF", "XGB"]:
+for model in MODEL_REGISTRY:
     # Берем только SMOTE и CW
     sub = df[(df["model"] == model) & (df["balancer"].isin(["smote", "class_weight"]))]
 
@@ -21,7 +22,7 @@ for model in ["LR", "RF", "XGB"]:
         delta = grouped["class_weight"] - grouped["smote"]
 
         # Критерий Уилкоксона по 15 парам
-        stat, p = wilcoxon(grouped["class_weight"], grouped["smote"])
+        _, p = wilcoxon(grouped["class_weight"], grouped["smote"])
 
         stats_rows.append({"model": model, "mean_delta": delta.mean(), "p_value": p})
 

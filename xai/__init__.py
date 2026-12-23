@@ -3,8 +3,6 @@ from xai.stability import (
     feature_importance,
     rank_correlation,
     top_k_overlap,
-    bootstrap_shap_variance,
-    stability_matrix,
 )
 
 __all__ = [
@@ -12,6 +10,4 @@ __all__ = [
     "feature_importance",
     "rank_correlation",
     "top_k_overlap",
-    "bootstrap_shap_variance",
-    "stability_matrix",
 ]
