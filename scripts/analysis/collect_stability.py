@@ -48,9 +48,9 @@ for run_dir in runs_dir.iterdir():
     if bal_name not in collected_data[key]:
         collected_data[key][bal_name] = {}
 
-    # Сохраняем важности по блокам (индекс блока = fold + repeat * cv_folds)
-    for i in range(importance_matrix.shape[0]):
-        collected_data[key][bal_name][i] = importance_matrix[i]
+    # Сохраняем сырые shap по блокам
+    for i in range(shap_3d.shape[0]):
+        collected_data[key][bal_name][i] = shap_3d[i]
 
 # Теперь считаем матрицы стабильности
 for (ds_name, model_name), balancers_raw in collected_data.items():
